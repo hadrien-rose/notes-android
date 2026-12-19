@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les raccourcis du manifeste de la webapp (appui long sur l'icône), plus « Vérifier les mises à jour ». -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="fil" android:enabled="true" android:icon="@drawable/ic_sc_fil"
+        android:shortcutShortLabel="@string/sc_fil" android:shortcutLongLabel="@string/sc_fil_long">
+        <intent android:action="fr.hadrienrose.notes.FIL" android:targetPackage="fr.hadrienrose.notes"
+            android:targetClass="fr.hadrienrose.notes.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="courses" android:enabled="true" android:icon="@drawable/ic_sc_courses"
+        android:shortcutShortLabel="@string/sc_courses" android:shortcutLongLabel="@string/sc_courses">
+        <intent android:action="fr.hadrienrose.notes.COURSES" android:targetPackage="fr.hadrienrose.notes"
+            android:targetClass="fr.hadrienrose.notes.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="nouvelle" android:enabled="true" android:icon="@drawable/ic_sc_new"
+        android:shortcutShortLabel="@string/sc_new" android:shortcutLongLabel="@string/sc_new_long">
+        <intent android:action="fr.hadrienrose.notes.NEW" android:targetPackage="fr.hadrienrose.notes"
+            android:targetClass="fr.hadrienrose.notes.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="maj" android:enabled="true" android:icon="@drawable/ic_sc_update"
+        android:shortcutShortLabel="@string/sc_update" android:shortcutLongLabel="@string/check_updates">
+        <intent android:action="fr.hadrienrose.notes.CHECK_UPDATE" android:targetPackage="fr.hadrienrose.notes"
+            android:targetClass="fr.hadrienrose.notes.MainActivity" />
+    </shortcut>
+</shortcuts>

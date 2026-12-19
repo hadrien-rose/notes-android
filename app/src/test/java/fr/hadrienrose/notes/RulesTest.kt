@@ -1,0 +1,67 @@
+package fr.hadrienrose.notes
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RulesTest {
+    @Test fun navigation() {
+        assertTrue(Rules.canNavigate("https", "notes.hadrien-rose.com", "/"))
+        assertTrue(Rules.canNavigate("https", "notes.hadrien-rose.com", "/partager"))
+        assertTrue(Rules.canNavigate("https", "NOTES.hadrien-rose.com", ""))
+        assertTrue(Rules.canNavigate("https", "equipe.cloudflareaccess.com", "/cdn-cgi/access/login"))
+        assertFalse(Rules.canNavigate("http", "notes.hadrien-rose.com", "/"))
+        assertFalse(Rules.canNavigate("https", "chat.hadrien-rose.com", "/"))
+        assertFalse(Rules.canNavigate("https", "notes.hadrien-rose.com.evil.com", "/"))
+        assertFalse(Rules.canNavigate("https", "evilcloudflareaccess.com", "/"))
+        assertFalse(Rules.canNavigate("https", "notes.hadrien-rose.com", "/a/../b"))
+        assertFalse(Rules.canNavigate("https", "notes.hadrien-rose.com", "/a/%2e%2e/b"))
+    }
+
+    @Test fun chargement() {
+        assertTrue(Rules.canLoad("notes.hadrien-rose.com", "https", "notes.hadrien-rose.com", "/api/sync"))
+        assertFalse(Rules.canLoad("notes.hadrien-rose.com", "https", "fonts.googleapis.com", "/css"))
+        assertTrue(Rules.canLoad("x.cloudflareaccess.com", "https", "challenges.cloudflare.com", "/x.js"))
+        assertFalse(Rules.canLoad("notes.hadrien-rose.com", "http", "notes.hadrien-rose.com", "/"))
+    }
+
+    @Test fun partageTexte() {
+        assertEquals("https://n/partager", Rules.shareUrl("https://n", null, "  "))
+        assertEquals("https://n/partager?title=Un%20titre&text=a%26b%3Dc", Rules.shareUrl("https://n", "Un titre", "a&b=c"))
+        assertEquals("https://n/partager?text=x%0Ay", Rules.shareUrl("https://n", "", "x\r\ny"))
+    }
+
+    @Test fun partagePhotos() {
+        assertEquals("image/jpeg", Rules.shareMime("IMAGE/JPEG; q=1"))
+        assertNull(Rules.shareMime("application/pdf"))
+        assertNull(Rules.shareMime(null))
+        assertEquals("IMG_1.jpg", Rules.shareName("/storage/IMG_1.jpg", 0, "image/jpeg"))
+        assertEquals("photo-2.png", Rules.shareName("..", 1, "image/png"))
+        assertEquals("a_b.jpg", Rules.shareName("a<b.jpg", 0, "image/jpeg"))
+    }
+
+    @Test fun telechargement() {
+        assertEquals("note.md", Rules.downloadName("../../note.md"))
+        assertEquals("a_b.md", Rules.downloadName("a:b.md"))
+        assertEquals("notes", Rules.downloadName(""))
+        assertEquals("cache", Rules.downloadName(".cache"))
+    }
+
+    @Test fun versions() {
+        assertTrue(Rules.isNewer(102, 101))
+        assertFalse(Rules.isNewer(101, 101))
+        assertTrue(Rules.shouldPrompt(102, 101, 0, 0, 1000))
+        assertFalse(Rules.shouldPrompt(102, 101, 102, 1000, 2000))
+        assertTrue(Rules.isReleaseApk("https://github.com/hadrien-rose/notes-android/releases/download/v1.0.3/notes-1.0.3.apk"))
+        assertFalse(Rules.isReleaseApk("https://github.com/hadrien-rose/apprendre-android/releases/download/v1/a.apk"))
+        assertFalse(Rules.isReleaseApk("https://github.com/hadrien-rose/notes-android/releases/download/../x.apk"))
+    }
+
+    @Test fun fichiers() {
+        assertEquals("image/*", Rules.pickerMime(Rules.acceptList(arrayOf("image/*"))))
+        assertEquals("*/*", Rules.pickerMime(Rules.acceptList(arrayOf(".zip,.json"))))
+        assertTrue(Rules.acceptsImages(emptyList()))
+    }
+}

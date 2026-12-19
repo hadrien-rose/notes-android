@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notes</string>
+    <string name="pick_title">Ajouter une photo ou un fichier</string>
+    <string name="sc_fil">Général</string>
+    <string name="sc_fil_long">Fil Général</string>
+    <string name="sc_courses">Courses</string>
+    <string name="sc_new">Nouvelle liste</string>
+    <string name="sc_new_long">Nouvelle checklist</string>
+    <string name="sc_update">Mise à jour</string>
+    <string name="check_updates">Vérifier les mises à jour</string>
+    <string name="close">Fermer</string>
+    <string name="later">Plus tard</string>
+    <string name="checking">Recherche d\'une mise à jour…</string>
+    <string name="check_failed">Impossible de vérifier : %1$s</string>
+    <string name="up_to_date">Notes est à jour (%1$s).</string>
+    <string name="upd_title">Nouvelle version %1$s</string>
+    <string name="upd_installed">Installée : %1$s</string>
+    <string name="upd_go">Mettre à jour</string>
+    <string name="upd_running">Mise à jour</string>
+    <string name="upd_download">Téléchargement… %1$d %%</string>
+    <string name="upd_verified">Vérifiée (empreinte et signature). Confirme l\'installation sur l\'écran d\'Android.</string>
+    <string name="upd_confirm">Confirme l\'installation sur l\'écran d\'Android.</string>
+    <string name="upd_failed">La mise à jour n\'a pas abouti</string>
+    <string name="upd_refused">Mise à jour impossible : %1$s</string>
+    <string name="unknown_title">Une autorisation d\'abord</string>
+    <string name="unknown_body">Android demande d\'autoriser Notes à installer ses mises à jour (« Sources inconnues »). Active-la, puis reviens : la mise à jour reprend seule.</string>
+    <string name="unknown_open">Ouvrir le réglage</string>
+    <string name="offline_title">Pas de réseau</string>
+    <string name="offline_body">Ouvre Notes une première fois avec du réseau ; ensuite elle marche hors ligne.</string>
+    <string name="offline_retry">Réessayer</string>
+    <string name="saved">Enregistré dans Téléchargements : %1$s</string>
+    <string name="save_failed">Enregistrement impossible : %1$s</string>
+    <string name="share_failed">Le partage n\'a pas pu être lu : %1$s</string>
+</resources>
