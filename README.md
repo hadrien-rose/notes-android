@@ -12,6 +12,9 @@ dans les secrets GitHub et hors dépôt). L'app n'ouvre rien sans le login de so
 - `MainActivity` : la fenêtre ne va que sur `notes.hadrien-rose.com` et le login Cloudflare Access ; la page ne charge
   que son propre site (le login Cloudflare charge ce qu'il veut) ; tout autre lien s'ouvre dans le navigateur. Les
   règles sont dans `Rules` et testées en JVM (`RulesTest`).
+- **L'onglet « Dossiers »** de Notes affiche Point dossiers de Prisme (`chat.hadrien-rose.com/point`) dans un cadre :
+  la page Notes peut charger Prisme, et la fenêtre peut aller sur `/point` et le retour du login Access (« Se connecter
+  à Prisme ») ; Retour ramène alors à Notes. Tout autre lien de Prisme s'ouvre dans le navigateur.
 - **Les photos et fichiers** (`onShowFileChooser`) : le sélecteur d'Android (galerie, fichiers) avec l'appareil photo
   à côté. La photo s'écrit dans le cache de l'app par `PhotoProvider` (un dossier, un motif de nom, non exporté) ; pas
   de permission CAMERA : l'appareil photo du téléphone prend la photo pour l'app.

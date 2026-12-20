@@ -497,7 +497,8 @@ location.replace(go);
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         // Retour = une couche de la page (elle tient son historique : liste ouverte, fil, réglages) ; au bout, l'app passe derrière
-        if (web.canGoBack() && Rules.isSiteHost(pageHost)) web.goBack() else moveTaskToBack(true)
+        // (sur Point dossiers ouvert en plein écran par « Se connecter à Prisme », Retour ramène à Notes)
+        if (web.canGoBack() && Rules.canGoBackOn(pageHost)) web.goBack() else moveTaskToBack(true)
     }
 
     override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); setIntent(intent); handleIntent(intent) }

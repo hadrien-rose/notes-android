@@ -12,6 +12,14 @@ import java.time.format.DateTimeFormatter
 object Rules {
     /** Le site de Notes : la fenêtre y va partout (c'est toute l'appli). */
     const val HOST = "notes.hadrien-rose.com"
+    /**
+     * Prisme, pour l'onglet « Dossiers » de Notes (20/12/2026) : la page Point dossiers (`/point`) s'affiche dans un
+     * cadre de Notes. La fenêtre n'y va QUE pour `/point` et le retour du login Access (« Se connecter à Prisme ») ;
+     * tout autre lien de Prisme s'ouvre dans le navigateur. Le cadre charge ce que Prisme sert.
+     */
+    const val PRISME = "chat.hadrien-rose.com"
+    private val PRISME_NAV_EXACT = setOf("/point", "/point/")
+    private val PRISME_NAV_PREFIXES = listOf("/point/", "/cdn-cgi/access/")
     /** Le login Cloudflare Access (code par e-mail) : autorisé dans la fenêtre. */
     private val LOGIN_HOSTS = listOf("cloudflareaccess.com")
     /** Les adresses des APK publiées (l'Updater n'en télécharge aucune autre). */
@@ -24,6 +32,18 @@ object Rules {
     private val IMAGE_EXT = setOf(".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic", ".heif")
 
     fun isSiteHost(host: String?): Boolean = host.equals(HOST, ignoreCase = true)
+
+    fun isPrismeHost(host: String?): Boolean = host.equals(PRISME, ignoreCase = true)
+
+    /** Une page de Prisme où la fenêtre peut aller : Point dossiers et le retour du login Access. */
+    fun isPrismeNav(path: String?): Boolean {
+        val p = if (path.isNullOrEmpty()) "/" else path
+        if (!isCleanPath(p)) return false
+        return p in PRISME_NAV_EXACT || PRISME_NAV_PREFIXES.any { p.startsWith(it) }
+    }
+
+    /** Le Retour d'Android remonte l'historique de la page sur Notes et sur Point dossiers (revenir à Notes). */
+    fun canGoBackOn(pageHost: String?): Boolean = isSiteHost(pageHost) || isPrismeHost(pageHost)
 
     fun isLoginHost(host: String?): Boolean {
         if (host.isNullOrBlank()) return false
@@ -39,21 +59,26 @@ object Rules {
         return path.split('/').none { it == "." || it == ".." }
     }
 
-    /** La fenêtre peut-elle aller là ? Notes (tout le site) et le login Access ; sinon le lien s'ouvre dans le navigateur. */
+    /**
+     * La fenêtre (ou le cadre « Dossiers ») peut-elle aller là ? Notes (tout le site), Point dossiers de Prisme et le
+     * login Access ; sinon le lien s'ouvre dans le navigateur.
+     */
     fun canNavigate(scheme: String?, host: String?, path: String?): Boolean {
         if (!scheme.equals("https", ignoreCase = true)) return false
         if (isLoginHost(host)) return true
+        if (isPrismeHost(host)) return isPrismeNav(path)
         if (!isSiteHost(host)) return false
         return isCleanPath(if (path.isNullOrEmpty()) "/" else path)
     }
 
     /**
-     * La page affichée (`pageHost`) peut-elle charger cette adresse ? Notes ne charge que son propre site (sa CSP le dit
-     * aussi) ; le login Cloudflare charge ce qu'il veut.
+     * La page affichée (`pageHost`) peut-elle charger cette adresse ? Notes charge son propre site et, dans le cadre
+     * « Dossiers », Prisme (sa CSP le dit aussi : `frame-src`) ; le login Cloudflare charge ce qu'il veut.
      */
     fun canLoad(pageHost: String?, scheme: String?, host: String?, path: String?): Boolean {
         if (!scheme.equals("https", ignoreCase = true)) return false
         if (isSiteHost(host)) return isCleanPath(if (path.isNullOrEmpty()) "/" else path)
+        if (isPrismeHost(host) && (isSiteHost(pageHost) || isPrismeHost(pageHost))) return isCleanPath(if (path.isNullOrEmpty()) "/" else path)
         if (isLoginHost(host)) return true
         return isLoginHost(pageHost)
     }
