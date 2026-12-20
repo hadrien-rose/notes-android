@@ -80,4 +80,15 @@ class RulesTest {
         assertEquals("*/*", Rules.pickerMime(Rules.acceptList(arrayOf(".zip,.json"))))
         assertTrue(Rules.acceptsImages(emptyList()))
     }
+
+    @org.junit.Test
+    fun swipeSurPointDossiers() {
+        assertEquals(1, Rules.swipeDir(300f, -160f, 10f, 200, 412f))     // doigt vers la gauche → onglet de droite
+        assertEquals(-1, Rules.swipeDir(100f, 160f, 10f, 200, 412f))     // vers la droite → onglet de gauche
+        assertEquals(0, Rules.swipeDir(300f, -50f, 0f, 200, 412f))       // trop court
+        assertEquals(0, Rules.swipeDir(300f, -160f, 100f, 200, 412f))    // trop en biais (défilement)
+        assertEquals(0, Rules.swipeDir(300f, -160f, 0f, 900, 412f))      // trop lent
+        assertEquals(0, Rules.swipeDir(10f, 160f, 0f, 200, 412f))        // depuis le bord (Retour d'Android)
+        assertEquals(0, Rules.swipeDir(400f, -160f, 0f, 200, 412f))
+    }
 }

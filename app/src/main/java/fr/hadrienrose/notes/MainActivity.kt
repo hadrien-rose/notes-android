@@ -16,6 +16,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -209,6 +210,26 @@ location.replace(go);
         }
         web.setDownloadListener { url, _, _, _, _ -> if (!url.startsWith("blob:") && !url.startsWith("data:")) openOutside(Uri.parse(url)) }
         web.addJavascriptInterface(NativeBridge(), "NotesNative")
+        // le glissé sur Point dossiers (cadre de Prisme) : la page ne le voit pas, l'app le lui passe (Rules.swipeDir).
+        // Le geste n'est jamais consommé : la WebView le reçoit comme avant.
+        web.setOnTouchListener { _, ev -> trackSwipe(ev); false }
+    }
+
+    private var swX = 0f; private var swY = 0f; private var swT = 0L; private var swOn = false
+
+    private fun trackSwipe(ev: MotionEvent) {
+        val d = resources.displayMetrics.density
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { swX = ev.x / d; swY = ev.y / d; swT = ev.eventTime; swOn = true }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> swOn = false
+            MotionEvent.ACTION_UP -> {
+                if (!swOn) return
+                swOn = false
+                if (!Rules.isSiteHost(pageHost)) return
+                val dir = Rules.swipeDir(swX, ev.x / d - swX, ev.y / d - swY, ev.eventTime - swT, web.width / d)
+                if (dir != 0) web.evaluateJavascript("window.notesNativeSwipe&&notesNativeSwipe($dir,$swX,$swY)", null)
+            }
+        }
     }
 
     // ---------- le pont : téléchargements et partage ----------

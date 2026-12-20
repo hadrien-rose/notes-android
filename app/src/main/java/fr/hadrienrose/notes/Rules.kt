@@ -83,6 +83,21 @@ object Rules {
         return isLoginHost(pageHost)
     }
 
+    // ---------- le glissé du doigt sur Point dossiers ----------
+
+    /**
+     * Un glissé fait SUR Point dossiers (le cadre de Prisme dans l'onglet Dossiers) n'arrive pas à la page Notes : il
+     * part à Prisme. L'app voit tous les gestes : elle reconnaît le glissé avec les mêmes seuils que la page (`swipe`
+     * de app.js : moins de 800 ms, 70 px de côté au moins et deux fois plus que de haut, ni depuis les bords, à 24 px,
+     * où Android a son geste Retour) et le passe à la page, qui décide (`notesNativeSwipe`). Mesures en dp = px CSS.
+     * Rend 1 (l'onglet de droite : doigt vers la gauche), -1 (vers la droite) ou 0 (pas un glissé).
+     */
+    fun swipeDir(startX: Float, dx: Float, dy: Float, dtMs: Long, width: Float): Int {
+        if (dtMs > 800 || startX < 24 || startX > width - 24) return 0
+        if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return 0
+        return if (dx < 0) 1 else -1
+    }
+
     // ---------- les fichiers : <input type="file" accept=… capture=…> ----------
 
     fun acceptList(types: Array<String>?): List<String> =
