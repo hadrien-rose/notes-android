@@ -18,7 +18,7 @@ object Rules {
      * tout autre lien de Prisme s'ouvre dans le navigateur. Le cadre charge ce que Prisme sert.
      */
     const val PRISME = "chat.hadrien-rose.com"
-    private val PRISME_NAV_EXACT = setOf("/point", "/point/")
+    private val PRISME_NAV_EXACT = setOf("/point", "/point/", "/verrou")
     private val PRISME_NAV_PREFIXES = listOf("/point/", "/cdn-cgi/access/")
     /** Le login Cloudflare Access (code par e-mail) : autorisé dans la fenêtre. */
     private val LOGIN_HOSTS = listOf("cloudflareaccess.com")
